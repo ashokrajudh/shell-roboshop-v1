@@ -36,7 +36,7 @@ systemctl enable mongod
 systemctl start mongod
 validate $? "Enabled and Started MongoDB"
 
-sed -i 's/127.0.0.1/0.0.0.0' /etc/mongod.conf
+sed -i 's/127.0.0.1/0.0.0.0/g' /etc/mongod.conf
 validate $? "Updating Remote Connections to MongoDB"
 
 systemctl restart mongod
