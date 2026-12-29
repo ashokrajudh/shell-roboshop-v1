@@ -26,7 +26,7 @@ validate() {
 	fi
 }
 
-cp mongo.repo /etc/yum.repos/mongo.repo
+cp mongo.repo /etc/yum.repos.d/mongo.repo
 validate $? "Adding Mongo Repo"
 
 dnf install mongodb-org -y
