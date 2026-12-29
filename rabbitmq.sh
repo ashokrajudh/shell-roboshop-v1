@@ -42,8 +42,9 @@ validate $? "Starting and Enabling RabbitMQ server"
 
 
 rabbitmqctl add_user roboshop roboshop123 &>> $logs_file
-rabbitmqctl set_permissions -p / roboshop ".*" ".*" ".*" &>> $logs_file
 validate $? "Creating RabbitMQ user for roboshop"
+rabbitmqctl set_permissions -p / roboshop ".*" ".*" ".*" &>> $logs_file
+validate $? "Setting the Permissions for Rabbitmq"
 
 
 echo "$(timestamp) [INFO] time taken $SECONDS" | tee -a $logs_file
