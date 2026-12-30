@@ -61,7 +61,7 @@ validate $? "unzipping catalogue"
 npm install &>>$logs_file
 validate $? "installing dependencies"
 
-sed -i "/s/DOMAIN_NAME/$domain_name" "$scripts_dir/catalogue.service"
+sed -i "/s/DOMAIN_NAME/$domain_name/g" "$scripts_dir/catalogue.service"
 cp "$scripts_dir/catalogue.service" /etc/systemd/system/catalogue.service
 
 systemctl daemon-reload &>>$logs_file
@@ -75,7 +75,18 @@ validate $? "Adding Mongo Repo"
 dnf install mongodb-mongosh -y
 validate $? "Installing MongoDB client"
 
+product_count=$(mongosh --host "mongodb.$domain_name" --quiet --eval 'db.getSiblingDB("catalogue").products.countDocuments()' 2>> $logs_file)
+validate $? "Connecting to MongoDB"
 
+if [ "$product_count" -eq 0 ]; then
+mongosh --host "mongodb.$domain_name" </app/db/master-data.js
+validate $? "Loading Products"
+else
+echo -e "$(timestamp) [INFO] Products are already loaded...${Y}SKIPPING${N}"
+fi
+
+systemctl restart catalogue
+validate $? "Restarting catalogue"
 
 
 echo "$(timestamp) [INFO] time taken $SECONDS" | tee -a $logs_file
