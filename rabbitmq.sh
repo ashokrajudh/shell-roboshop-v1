@@ -33,19 +33,22 @@ echo "$(timestamp) [INFO] ===== Script Started Execution =====" | tee -a $logs_f
 cp rabbitmq.repo /etc/yum.repos.d/rabbitmq.repo
 validate $? "Adding RabbitMQ repo"
 
-dnf install erlang rabbitmq-server -y &>> $logs_file
+dnf install erlang rabbitmq-server -y &>>$logs_file
 validate $? "Installing RabbitMQ server"
 
-systemctl enable rabbitmq-server &>> $logs_file
-systemctl start rabbitmq-server &>> $logs_file
+systemctl enable rabbitmq-server &>>$logs_file
+systemctl start rabbitmq-server &>>$logs_file
 validate $? "Starting and Enabling RabbitMQ server"
 
-
-rabbitmqctl add_user roboshop roboshop123 &>> $logs_file
-validate $? "Creating RabbitMQ user for roboshop"
-rabbitmqctl set_permissions -p / roboshop ".*" ".*" ".*" &>> $logs_file
+rabbitmqctl list_users | grep -qw "roboshop"
+if [ $? -ne 0 ]; then
+	rabbitmqctl add_user roboshop roboshop123 &>>$logs_file
+	validate $? "Creating RabbitMQ user for roboshop"
+else
+	echo -e "$(timestamp) [INFO] User  already exists...${Y}SKIPPING${N}"
+fi
+rabbitmqctl set_permissions -p / roboshop ".*" ".*" ".*" &>>$logs_file
 validate $? "Setting the Permissions for Rabbitmq"
-
 
 echo "$(timestamp) [INFO] time taken $SECONDS" | tee -a $logs_file
 echo "$(timestamp) [INFO] ===== Script Execution Completed =====" | tee -a $logs_file
